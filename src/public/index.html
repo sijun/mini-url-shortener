@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mini URL Shortener</title>
+    <style>
+      :root { color-scheme: light dark; }
+      body { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 0; }
+      .wrap { max-width: 860px; margin: 0 auto; padding: 28px 16px 48px; }
+      h1 { font-size: 22px; margin: 0 0 14px; }
+      p { margin: 0 0 18px; opacity: .8; }
+      form { display: grid; gap: 10px; padding: 16px; border: 1px solid rgba(127,127,127,.35); border-radius: 12px; }
+      label { font-size: 12px; opacity: .8; }
+      input { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(127,127,127,.35); background: transparent; }
+      .row { display: grid; gap: 10px; grid-template-columns: 1fr; }
+      @media (min-width: 720px) { .row { grid-template-columns: 2fr 1fr; } }
+      button { padding: 10px 12px; border-radius: 10px; border: 0; background: #2563eb; color: white; font-weight: 600; cursor: pointer; }
+      button[disabled] { opacity: .6; cursor: not-allowed; }
+      .out { margin-top: 14px; padding: 14px 16px; border-radius: 12px; border: 1px solid rgba(127,127,127,.35); display: none; }
+      .out.ok { display: block; }
+      .out.err { display: block; border-color: rgba(239,68,68,.55); }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+      .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+      .secondary { background: transparent; border: 1px solid rgba(127,127,127,.35); color: inherit; }
+      a { color: inherit; }
+    </style>
+    <script src="/assets/app.js" defer></script>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>Mini URL Shortener</h1>
+      <p>원본 URL을 입력하면 단축 URL을 생성합니다.</p>
+
+      <form id="f">
+        <div>
+          <label for="url">원본 URL</label>
+          <input id="url" name="url" inputmode="url" placeholder="https://example.com" required />
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="slug">슬러그(선택)</label>
+            <input id="slug" name="slug" placeholder="my-link" />
+          </div>
+          <div>
+            <label for="expiresAt">만료(선택, ISO)</label>
+            <input id="expiresAt" name="expiresAt" placeholder="2026-12-31T00:00:00.000Z" />
+          </div>
+        </div>
+
+        <button id="btn" type="submit">단축 URL 만들기</button>
+      </form>
+
+      <div id="out" class="out">
+        <div><strong>단축 URL</strong></div>
+        <div style="margin-top:8px" class="mono"><a id="shortUrl" href="#" target="_blank" rel="noreferrer"></a></div>
+        <div style="margin-top:8px; opacity:.8" class="mono" id="slugOut"></div>
+        <div class="actions">
+          <button id="copy" type="button" class="secondary">복사</button>
+          <button id="open" type="button" class="secondary">열기</button>
+        </div>
+      </div>
+
+      <div id="err" class="out err"></div>
+
+      <div style="margin-top:18px">
+        <h2 style="font-size:16px; margin: 0 0 10px;">최근 생성된 링크</h2>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
+          <button id="refresh" type="button" class="secondary">새로고침</button>
+          <span id="meta" style="opacity:.7; font-size:12px;"></span>
+        </div>
+        <div id="listErr" class="out err" style="display:none;"></div>
+        <div style="overflow:auto; border: 1px solid rgba(127,127,127,.35); border-radius: 12px;">
+          <table style="width:100%; border-collapse: collapse; min-width: 680px;">
+            <thead>
+              <tr style="text-align:left; opacity:.8; font-size:12px;">
+                <th style="padding:10px 12px; border-bottom: 1px solid rgba(127,127,127,.25);">slug</th>
+                <th style="padding:10px 12px; border-bottom: 1px solid rgba(127,127,127,.25);">short</th>
+                <th style="padding:10px 12px; border-bottom: 1px solid rgba(127,127,127,.25);">target</th>
+                <th style="padding:10px 12px; border-bottom: 1px solid rgba(127,127,127,.25);">clicks</th>
+                <th style="padding:10px 12px; border-bottom: 1px solid rgba(127,127,127,.25);">created</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
+
